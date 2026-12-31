@@ -1,0 +1,7 @@
+Geo Time Tracker v1.1.0
+Copyright (C) 2026 Geovanne Navalta. All rights reserved.
+
+Project source supplied to Geovanne Navalta for local-first Windows desktop deployment.
+No proprietary third-party source code is bundled in this archive.
+SQLite is in the public domain (https://www.sqlite.org/copyright.html).
+No telemetry, external API keys, or cloud account services are required.

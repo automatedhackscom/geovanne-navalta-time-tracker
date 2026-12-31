@@ -1,0 +1,124 @@
+GEO TIME TRACKER v1.1.0 — VERIFICATION REPORT
+===============================================================================
+Application:        Geo Time Tracker
+Version:            1.1.0 (upgraded from 1.0.0 partial snapshot)
+Edition:            Complete Professional Workforce & Productivity Edition
+Developer:          Geovanne Navalta
+Target Platform:    Windows 10 / Windows 11 x64 (MSYS2 UCRT64 GCC + SQLite)
+Test Environment:   Linux x86_64 (Debian 12), GCC 12.2.0, libsqlite3.so.0 (SQLite 3.40.1)
+Cross-Compiler:     NOT AVAILABLE in sandbox (x86_64-w64-mingw32-g++ not installed)
+Executable Built:   NO (build-ready source package delivered; compile on Windows via BUILD.bat)
+
+-------------------------------------------------------------------------------
+1. ORIGINAL v1.0.0 DEFECTS DISCOVERED & REPAIRED
+-------------------------------------------------------------------------------
+[REPAIRED] Timer::change() truncated fractional seconds on every transition (fixed with ms accumulation).
+[REPAIRED] Crash recovery closed active sessions using stale seconds instead of checkpoint_utc.
+[REPAIRED] WM_TIMER ran synchronous SQLite writes every 1 second on the UI thread (moved to 15s checkpoint timer).
+[REPAIRED] DB lacked thread-safety mutex and explicit sqlite3_open_v2 flags.
+[REPAIRED] CSV formula-injection guard missed tab/CR prefixes (now guards = + - @ \t \r).
+[REPAIRED] backup() did not clean up partial files on failure or track backups/restore.
+[REPAIRED] "Last 24h" used a rolling start-time window instead of local calendar-day midnight slicing.
+[REPAIRED] Missing modular source files (expanded from 6 .cpp + 1 .hpp to 22 .cpp + 12 .hpp).
+[REPAIRED] Missing resources/app.ico and PerMonitorV2 DPI / Common Controls v6 manifest entries.
+[REPAIRED] Build scripts lacked space-safe quoting, full module lists, and verbose diagnostics.
+
+-------------------------------------------------------------------------------
+2. SOURCE FILE INVENTORY
+-------------------------------------------------------------------------------
+Application source files (src/):   22 .cpp files
+Header files (include/):           12 .hpp files
+Automated tests (tests/):           1 .cpp file (+ Linux-only tests/linux_shim/sqlite3.h)
+Resources (resources/):            app.ico (9,037 bytes, 16/32/48/64/256), app.rc, manifest.xml
+Build scripts:                     BUILD.bat, RUN.bat, CLEAN.bat, TEST.bat,
+                                   CHECK_REQUIREMENTS.bat, INSTALL_DEPENDENCIES.bat
+Documentation:                     README.md, CHANGELOG.md, LICENSE.txt, MIGRATION_GUIDE.md,
+                                   FEATURE_MATRIX.txt, VERIFICATION_REPORT.txt, docs/USER_GUIDE.md
+
+-------------------------------------------------------------------------------
+3. AUTOMATED TEST RESULTS (Linux GCC 12.2.0 -std=c++17 -O2 -Wall -Wextra)
+-------------------------------------------------------------------------------
+Compiler warnings: 0
+Compiler errors:   0
+Total assertions:  64 PASSED, 0 FAILED
+
+PASS: DB migration v1.0.0 -> v2 schema version
+PASS: DB integrity check after migration
+PASS: DB migration preserves existing employee record verbatim
+PASS: DB migration preserves session and backfills millisecond field
+PASS: Timer millisecond precision eliminates fractional-second truncation across transitions
+PASS: Timer separates paid and unpaid break durations
+PASS: Timer excludes paid break from billable when configured non-billable
+PASS: Timer deducts discarded idle time accurately
+PASS: Timer prevents negative duration / double deduction
+PASS: Pomodoro focus timer starts / stops cleanly
+PASS: Fresh v2 DB integrity check
+PASS: Employee, Client, Project, Task create & deadline detection
+PASS: Employee rate change records compensation history entry
+PASS: Duplicate active session rejected
+PASS: Crash recovery closes orphaned session at exact persisted checkpoint timestamp
+PASS: Deletion protection blocks removing employee/project/task/client referenced by history
+PASS: Overlapping manual session rejected
+PASS: Overnight session allocates cleanly across midnight calendar boundary
+PASS: Session split divides duration accurately & merge restores combined duration
+PASS: Timesheet approval workflow status update
+PASS: Legacy integer hourly earnings, overtime 1.5x, monthly proration w/ bonuses & deductions
+PASS: Currency formatting (0-decimal JPY, 2-decimal PHP) & manual FX conversion (USD->PHP)
+PASS: Invoice creation, partial/full payment statuses, and printable HTML generation
+PASS: Attendance clock-in/clock-out, holiday lookup, Philippine timezone (UTC+08:00)
+PASS: Activity & screenshot monitoring disabled by default and refuse activation without consent
+PASS: Case-insensitive activity exclusion matching
+PASS: CSV formula injection escaping (=, +, @, tab) and JSON control char escaping
+PASS: CSV, JSON, TXT, and HTML export file generation
+PASS: CSV import preview validates rows, flags duplicates/overlaps, commits only valid rows
+PASS: Notifications deduplicate repeated alerts inside cooldown
+PASS: Settings persistence and JSON export/import
+PASS: SQLite online backup integrity check and restore with pre-restore safety backup
+PASS: Diagnostics logging and storage summary calculation
+
+STATIC CHECK (Win32-only files):
+PASS: src/main.cpp (brace_diff=0, paren_diff=0)
+PASS: src/application.cpp (brace_diff=0, paren_diff=0)
+PASS: src/system_tray.cpp (brace_diff=0, paren_diff=0)
+PASS: src/floating_timer.cpp (brace_diff=0, paren_diff=0)
+PASS: src/ui.cpp (brace_diff=0, paren_diff=0)
+
+-------------------------------------------------------------------------------
+4. NOT TESTED (Requires Native Windows 10/11 x64 Host)
+-------------------------------------------------------------------------------
+NOT TESTED: Native Windows compilation via BUILD.bat / MSYS2 UCRT64 g++ & windres
+NOT TESTED: Runtime execution of dist\GeoTimeTracker.exe and Win32 GUI rendering
+NOT TESTED: System tray icon/menu, floating timer window, global hotkey registration
+NOT TESTED: Win32 GetLastInputInfo idle polling, GDI+ screenshot capture, foreground exe query
+NOT TESTED: Windows Registry auto-startup toggle, WM_POWERBROADCAST sleep/resume, WM_TIMECHANGE
+NOT TESTED: Windows BAT scripts (CHECK_REQUIREMENTS.bat, TEST.bat, BUILD.bat, RUN.bat, CLEAN.bat)
+
+-------------------------------------------------------------------------------
+5. KNOWN LIMITATIONS & DEPENDENCIES
+-------------------------------------------------------------------------------
+- SQLite amalgamation (sqlite3.c / sqlite3.h) is not bundled because the build sandbox has no
+  outbound internet access. Install mingw-w64-ucrt-x86_64-sqlite3 via MSYS2 UCRT64, or drop
+  the official amalgamation from https://www.sqlite.org/download.html into third_party\sqlite\.
+- No pre-compiled dist\GeoTimeTracker.exe is included because no Windows cross-compiler is
+  available on this Linux sandbox.
+- Custom GDI visual chart rendering, inline bitmap screenshot thumbnail grid, multi-field
+  entity editor dialogs, and a dedicated monthly calendar grid widget are marked PARTIAL in
+  FEATURE_MATRIX.txt (core data engines and text/HTML reports are complete).
+
+-------------------------------------------------------------------------------
+6. REPRODUCING TESTS
+-------------------------------------------------------------------------------
+On Linux (with libsqlite3.so.0 installed):
+  g++ -std=c++17 -O2 -Wall -Wextra -Iinclude -Itests/linux_shim \
+    tests/core.cpp src/database.cpp src/timer.cpp src/session_manager.cpp \
+    src/employee_manager.cpp src/client_manager.cpp src/project_manager.cpp \
+    src/task_manager.cpp src/activity_monitor.cpp src/screenshot_manager.cpp \
+    src/earnings.cpp src/attendance.cpp src/reports.cpp src/invoice_manager.cpp \
+    src/notifications.cpp src/settings.cpp src/backup_manager.cpp src/diagnostics.cpp \
+    /usr/lib/x86_64-linux-gnu/libsqlite3.so.0 -pthread -o /tmp/geo_v110_tests && /tmp/geo_v110_tests
+
+On Windows (MSYS2 UCRT64):
+  1. CHECK_REQUIREMENTS.bat
+  2. TEST.bat
+  3. BUILD.bat
+  4. RUN.bat

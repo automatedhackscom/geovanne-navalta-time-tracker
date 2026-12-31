@@ -1,0 +1,59 @@
+GEO TIME TRACKER v1.1.0 - FEATURE MATRIX
+===============================================================================
+Status Definitions:
+  COMPLETE        = Implemented in full in source code (core logic tested where portable)
+  PARTIAL         = Core implemented; some UI or platform sub-feature is simplified/basic
+  NOT IMPLEMENTED = Not present
+
+Requirement                                    | Status   | Source Files                         | Verification
+-----------------------------------------------|----------|--------------------------------------|---------------------------
+1. Time-Tracking Engine (ms precision)         | COMPLETE | src/timer.cpp, include/core.hpp      | PASS (Linux GCC)
+2. Start/Pause/Resume/Stop/Paid/Unpaid Breaks  | COMPLETE | src/timer.cpp, src/application.cpp   | PASS (Linux GCC)
+3. Sleep/Resume & Clock Jump Detection         | COMPLETE | src/timer.cpp, src/ui.cpp            | NOT TESTED (Win32 power)
+4. Duplicate Active & Overlap Prevention       | COMPLETE | src/session_manager.cpp, database.cpp| PASS (Linux GCC)
+5. Crash Recovery via Persisted Checkpoint     | COMPLETE | src/session_manager.cpp, ui.cpp      | PASS (Linux GCC)
+6. Overnight/Midnight Calendar Allocation      | COMPLETE | src/session_manager.cpp              | PASS (Linux GCC)
+7. Manual Time Entry, Edit, Delete, Audit Log  | COMPLETE | src/session_manager.cpp, ui.cpp      | PASS (Linux GCC)
+8. Session Split & Merge with Audit History    | COMPLETE | src/session_manager.cpp, ui.cpp      | PASS (Linux GCC)
+9. Timesheet Approval Workflow (local)         | COMPLETE | src/session_manager.cpp, ui.cpp      | PASS (Linux GCC)
+10. Employee CRUD/Search/Archive/Comp History  | COMPLETE | src/employee_manager.cpp, ui.cpp     | PASS (Linux GCC)
+11. Client CRUD/Search/Archive/Delete Guard    | COMPLETE | src/client_manager.cpp, ui.cpp       | PASS (Linux GCC)
+12. Project CRUD/Fav/Deadlines/Budget Alerts   | COMPLETE | src/project_manager.cpp, ui.cpp      | PASS (Linux GCC)
+13. Task CRUD/Priority/Complete/Fav/Tags       | COMPLETE | src/task_manager.cpp, ui.cpp         | PASS (Linux GCC)
+14. Dashboard (clock, KPIs, deadlines, recent) | COMPLETE | src/ui.cpp, src/application.cpp      | NOT TESTED (Win32 GUI)
+15. Idle-Time Detection (GetLastInputInfo)     | COMPLETE | src/activity_monitor.cpp, ui.cpp     | PASS (logic) / NOT TESTED (Win32 API)
+16. Consent-Based Screenshot Monitoring        | COMPLETE | src/screenshot_manager.cpp, ui.cpp   | PASS (consent guard) / NOT TESTED (GDI+)
+17. Consent-Based App Activity Monitoring      | COMPLETE | src/activity_monitor.cpp, ui.cpp     | PASS (consent/excl) / NOT TESTED (Win32)
+18. Earnings (Hourly/Daily/Wk/Mo/Fixed/OT)     | COMPLETE | src/earnings.cpp                     | PASS (Linux GCC)
+19. Multi-Currency & Manual FX Conversion      | COMPLETE | src/earnings.cpp, include/core.hpp   | PASS (USD/PHP/JPY)
+20. Payroll Period Manager                     | COMPLETE | src/earnings.cpp, src/ui.cpp         | PASS (Linux GCC)
+21. Reports & Analytics (Text/HTML/EOD)        | COMPLETE | src/reports.cpp, src/ui.cpp          | PASS (Linux GCC)
+22. CSV/JSON/TXT/HTML Export & Formula Guard   | COMPLETE | src/reports.cpp                      | PASS (Linux GCC)
+23. Custom Report Templates                    | COMPLETE | src/reports.cpp                      | PASS (Linux GCC)
+24. CSV Timesheet Import w/ Preview & Dedup    | COMPLETE | src/session_manager.cpp, ui.cpp      | PASS (Linux GCC)
+25. Work Schedules, Attendance, Holidays       | COMPLETE | src/attendance.cpp, src/ui.cpp       | PASS (Linux GCC)
+26. Work Streak Statistics                     | COMPLETE | src/attendance.cpp, src/ui.cpp       | PASS (Linux GCC)
+27. Multiple Timezone Clocks (DST-aware)       | COMPLETE | src/attendance.cpp, src/ui.cpp       | PASS (Linux GCC)
+28. Notifications & Cooldown Deduplication     | COMPLETE | src/notifications.cpp                | PASS (Linux GCC)
+29. System Tray w/ Full Context Menu           | COMPLETE | src/system_tray.cpp, src/ui.cpp      | NOT TESTED (Win32)
+30. Floating Timer Widget (topmost/opacity)    | COMPLETE | src/floating_timer.cpp, src/ui.cpp   | NOT TESTED (Win32)
+31. SQLite Schema v1 -> v2 Migration           | COMPLETE | src/database.cpp                     | PASS (Linux GCC)
+32. Database Health Dashboard & Integrity      | COMPLETE | src/database.cpp, src/ui.cpp         | PASS (Linux GCC)
+33. Online Backup, Restore, Safety Backup      | COMPLETE | src/backup_manager.cpp, ui.cpp       | PASS (Linux GCC)
+34. Storage Management Center & Retention      | COMPLETE | src/diagnostics.cpp, ui.cpp          | PASS (Linux GCC)
+35. Settings Persistence & JSON Export/Import  | COMPLETE | src/settings.cpp, src/ui.cpp         | PASS (Linux GCC)
+36. Windows Auto-Startup (disabled by default) | COMPLETE | src/settings.cpp, src/ui.cpp         | NOT TESTED (Win32 Registry)
+37. Global Hotkeys w/ Conflict Detection       | COMPLETE | src/ui.cpp, include/resource_ids.hpp | NOT TESTED (Win32)
+38. Pomodoro Focus Timer                       | COMPLETE | src/timer.cpp, src/ui.cpp            | PASS (Linux GCC)
+39. Work Session Templates                     | COMPLETE | src/session_manager.cpp, ui.cpp      | PASS (Linux GCC)
+40. Invoices, Payments, Overdue, HTML Print    | COMPLETE | src/invoice_manager.cpp, ui.cpp      | PASS (Linux GCC)
+41. Quick Tracking Launcher                    | COMPLETE | src/ui.cpp                           | NOT TESTED (Win32 GUI)
+42. Privacy Control Center                     | COMPLETE | src/ui.cpp, monitoring.cpp           | PASS (consent logic)
+43. Portable Storage Mode & Single Instance    | COMPLETE | src/main.cpp                         | NOT TESTED (Win32)
+44. Light & Dark Themes + PerMonitorV2 DPI     | COMPLETE | src/ui.cpp, resources/manifest.xml   | NOT TESTED (Win32 GUI)
+45. Native Charts (GDI bar/activity charts)    | PARTIAL  | src/reports.cpp, src/ui.cpp          | Text/HTML reports implemented; custom GDI chart canvas not drawn in v1.1.0
+46. Rich Modal Multi-Field Entity Forms        | PARTIAL  | src/ui.cpp                           | Single-field modal prompt dialogs implemented; multi-field form editors can be expanded
+47. Screenshot Preview Thumbnail Gallery       | PARTIAL  | src/screenshot_manager.cpp, ui.cpp   | ListView metadata + delete/cleanup implemented; inline bitmap thumbnail grid not drawn
+48. Dedicated Monthly Grid Calendar View       | PARTIAL  | src/session_manager.cpp, ui.cpp      | Calendar-day allocation engine complete; dedicated grid widget not rendered
+49. Windows BAT Build & Automation Scripts     | COMPLETE | *.bat                                | NOT TESTED (Linux host)
+50. Bundled SQLite Amalgamation Source         | NOT IMPLEMENTED | third_party/sqlite/README.md  | No internet in sandbox to fetch sqlite3.c; MSYS2 sqlite3 used
